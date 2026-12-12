@@ -1,0 +1,1353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuickCompare — Cheapest Price Across Blinkit, Zepto, Minutes, Instamart &amp; JioMart</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          boxShadow: {
+            'soft': '0 10px 30px -5px rgba(15, 23, 42, 0.06), 0 4px 10px -2px rgba(15, 23, 42, 0.03)',
+            'card': '0 2px 10px rgba(15, 23, 42, 0.04)',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #F8FAFC;
+      color: #0F172A;
+    }
+    .hero-gradient {
+      background:
+        radial-gradient(circle at 90% 10%, rgba(248, 203, 70, 0.16) 0%, transparent 35%),
+        radial-gradient(circle at 10% 20%, rgba(124, 58, 237, 0.08) 0%, transparent 40%),
+        radial-gradient(circle at 80% 85%, rgba(252, 128, 25, 0.08) 0%, transparent 35%),
+        #F8FAFC;
+    }
+    @keyframes popIn {
+      0% { opacity: 0; transform: translateY(8px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    .animate-card {
+      animation: popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #F1F5F9; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
+  </style>
+</head>
+<body class="hero-gradient min-h-screen antialiased selection:bg-emerald-100 selection:text-emerald-950">
+
+  <!-- Top Utility Bar -->
+  <div class="bg-slate-900 text-white text-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-9 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <span class="inline-flex items-center gap-1.5 font-semibold text-emerald-400">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          Hyperlocal Price Engine
+        </span>
+        <span class="hidden sm:inline text-slate-600">|</span>
+        <span class="hidden sm:inline text-slate-300">Blinkit · Zepto · Flipkart Minutes · Instamart · JioMart</span>
+      </div>
+      <div class="flex items-center gap-3">
+        <button onclick="toggleBackendModal()" id="dataSourceBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/10 hover:bg-white/20 text-amber-300 font-medium transition cursor-pointer">
+          <span id="sourceDot" class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+          <span id="sourceText">Checking Live Server...</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Sticky Navbar -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-emerald-600 text-white flex items-center justify-center font-display font-extrabold text-xl shadow-sm">
+          ₹
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-display font-extrabold text-xl tracking-tight text-slate-900">QuickCompare</span>
+            <span class="hidden sm:inline-block text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">INDIA</span>
+          </div>
+          <p class="text-[11px] text-slate-500 hidden sm:block">Instant dark-store price &amp; fee comparison</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5 sm:gap-3">
+        <div class="flex items-center gap-2 bg-slate-100 hover:bg-slate-200/70 transition px-3 py-1.5 rounded-xl border border-slate-200/80">
+          <svg class="w-4 h-4 text-rose-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+          <select id="pincodeSelect" onchange="handlePincodeChange()" class="bg-transparent text-xs sm:text-sm font-semibold text-slate-800 outline-none cursor-pointer">
+            <option value="560038" selected>560038 · Indiranagar, BLR</option>
+            <option value="560034">560034 · Koramangala, BLR</option>
+            <option value="560066">560066 · Whitefield, BLR</option>
+            <option value="560102">560102 · HSR Layout, BLR</option>
+            <option value="400050">400050 · Bandra West, MUM</option>
+            <option value="110016">110016 · Hauz Khas, DEL</option>
+          </select>
+        </div>
+
+        <button onclick="toggleBasketDrawer()" class="relative inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold shadow-sm transition cursor-pointer">
+          <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+          </svg>
+          <span class="hidden sm:inline">Smart Basket</span>
+          <span id="basketCountBadge" class="px-1.5 py-0.5 text-[11px] font-mono font-bold rounded-full bg-emerald-500 text-slate-950">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Search & Platform Legend -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-7 pb-6">
+    <div class="max-w-3xl mx-auto text-center space-y-3">
+      <h1 class="font-display text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
+        Never overpay for <span class="text-emerald-600">10-minute delivery</span> again.
+      </h1>
+      <p class="text-xs sm:text-sm text-slate-600">
+        Compare real-time item prices, unit weights, handling fees, and direct store links across all 5 quick-commerce apps.
+      </p>
+
+      <div class="pt-2">
+        <form onsubmit="handleSearchSubmit(event)" class="relative flex items-center bg-white rounded-2xl border-2 border-slate-200 focus-within:border-emerald-600 shadow-soft p-1.5 transition">
+          <svg class="w-5 h-5 text-slate-400 ml-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+          <input
+            type="text"
+            id="searchInput"
+            oninput="handleSearchInput()"
+            placeholder="Search cashews, walnuts, milk, eggs, paneer, onions, rice, dal..."
+            class="w-full px-3 py-2.5 text-sm sm:text-base text-slate-900 placeholder:text-slate-400 outline-none bg-transparent"
+          />
+          <button type="button" id="clearSearchBtn" onclick="clearSearch()" class="hidden px-2.5 py-1 text-xs font-semibold text-slate-400 hover:text-slate-700 cursor-pointer">
+            Clear
+          </button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-display font-bold text-sm transition shrink-0 cursor-pointer">
+            Compare
+          </button>
+        </form>
+
+        <div class="flex flex-wrap items-center justify-center gap-1.5 pt-2.5 text-xs">
+          <span class="text-slate-400 font-medium mr-1">Popular:</span>
+          <button type="button" onclick="quickSearch('Cashews')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 border border-slate-200 font-medium transition cursor-pointer">Cashews</button>
+          <button type="button" onclick="quickSearch('Walnuts')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 border border-slate-200 font-medium transition cursor-pointer">Walnuts</button>
+          <button type="button" onclick="quickSearch('Milk')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 border border-slate-200 font-medium transition cursor-pointer">Milk</button>
+          <button type="button" onclick="quickSearch('Eggs')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 border border-slate-200 font-medium transition cursor-pointer">Eggs</button>
+          <button type="button" onclick="quickSearch('Paneer')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 border border-slate-200 font-medium transition cursor-pointer">Paneer</button>
+          <button type="button" onclick="quickSearch('Onions')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 border border-slate-200 font-medium transition cursor-pointer">Onions</button>
+          <button type="button" onclick="quickSearch('Atta')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 border border-slate-200 font-medium transition cursor-pointer">Atta</button>
+          <button type="button" onclick="quickSearch('Rice')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 border border-slate-200 font-medium transition cursor-pointer">Rice</button>
+          <button type="button" onclick="quickSearch('Butter')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 border border-slate-200 font-medium transition cursor-pointer">Butter</button>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-center gap-2 pt-2">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#F8CB46] text-slate-950 shadow-xs">
+          <span class="w-2 h-2 rounded-full bg-[#0C831F]"></span> Blinkit
+        </span>
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#3B006A] text-white shadow-xs">
+          <span class="w-2 h-2 rounded-full bg-[#FF3269]"></span> Zepto
+        </span>
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#2874F0] text-white shadow-xs">
+          <span class="w-2 h-2 rounded-full bg-[#FFE500]"></span> Flipkart Minutes
+        </span>
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#FC8019] text-white shadow-xs">
+          <span class="w-2 h-2 rounded-full bg-white"></span> Swiggy Instamart
+        </span>
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#0078AD] text-white shadow-xs">
+          <span class="w-2 h-2 rounded-full bg-[#E31837]"></span> JioMart
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Filter & Fee Controls Bar -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-5">
+    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-card p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3">
+      <div id="categoryPills" class="flex flex-wrap items-center gap-1.5">
+        <button onclick="setCategory('All')" data-cat="All" class="cat-pill px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white transition cursor-pointer">All Items</button>
+        <button onclick="setCategory('Dairy & Breakfast')" data-cat="Dairy & Breakfast" class="cat-pill px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">Dairy &amp; Bread</button>
+        <button onclick="setCategory('Staples & Oil')" data-cat="Staples & Oil" class="cat-pill px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">Atta, Dal &amp; Oil</button>
+        <button onclick="setCategory('Fruits & Veggies')" data-cat="Fruits & Veggies" class="cat-pill px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">Fruits &amp; Veggies</button>
+        <button onclick="setCategory('Snacks & Drinks')" data-cat="Snacks & Drinks" class="cat-pill px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">Snacks &amp; Drinks</button>
+        <button onclick="setCategory('Home & Personal')" data-cat="Home & Personal" class="cat-pill px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">Home &amp; Care</button>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
+        <select id="compareBasisSelect" onchange="renderProducts()" class="rounded-xl border border-emerald-200 bg-emerald-50/80 px-3 py-1.5 text-xs font-bold text-emerald-900 outline-none focus:border-emerald-600 cursor-pointer">
+          <option value="unit" selected>Compare: Per Weight / Unit (₹/100g)</option>
+          <option value="pack">Compare: Total Pack Price (₹)</option>
+        </select>
+
+        <label class="inline-flex items-center gap-2 cursor-pointer select-none bg-amber-50 border border-amber-200/80 px-3 py-1.5 rounded-xl">
+          <input type="checkbox" id="includeFeesToggle" onchange="renderProducts()" class="w-4 h-4 accent-emerald-600 rounded cursor-pointer" />
+          <span class="text-xs font-semibold text-slate-800">Include Handling + Delivery Fee</span>
+        </label>
+
+        <select id="sortSelect" onchange="renderProducts()" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-800 outline-none focus:border-emerald-600 cursor-pointer">
+          <option value="savings">Sort: Highest Unit Savings</option>
+          <option value="lowest">Sort: Lowest Unit Rate</option>
+          <option value="fastest">Sort: Fastest Delivery</option>
+        </select>
+      </div>
+    </div>
+  </section>
+
+  <!-- Summary Metrics Strip -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-5">
+    <div id="summaryStrip" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+  </section>
+
+  <!-- Main Comparison Feed -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
+    <div id="productsContainer" class="space-y-4"></div>
+  </main>
+
+  <!-- Smart Basket Slide-Over Drawer -->
+  <div id="basketBackdrop" onclick="toggleBasketDrawer()" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-40 hidden transition-opacity"></div>
+  <aside id="basketDrawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-white shadow-2xl z-50 transform translate-x-full transition-transform duration-300 flex flex-col">
+    <div class="p-5 border-b border-slate-200 flex items-center justify-between">
+      <div>
+        <h2 class="font-display font-extrabold text-lg text-slate-900">Smart Basket Optimizer</h2>
+        <p class="text-xs text-slate-500">Finds which single app gives the lowest total bill</p>
+      </div>
+      <button onclick="toggleBasketDrawer()" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <div id="basketBody" class="flex-1 overflow-y-auto p-5 space-y-5"></div>
+  </aside>
+
+  <!-- Backend API Configuration Modal -->
+  <div id="backendModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display font-bold text-lg text-slate-900">Live Backend API Connector</h3>
+        <button onclick="toggleBackendModal()" class="text-slate-400 hover:text-slate-700 text-sm font-bold cursor-pointer">✕</button>
+      </div>
+      <p class="text-xs text-slate-600 leading-relaxed">
+        Start <code class="px-1.5 py-0.5 rounded bg-slate-100 font-mono">uvicorn main:app --reload</code> in VS Code and open <code class="px-1.5 py-0.5 rounded bg-slate-100 font-mono">http://127.0.0.1:8000</code> in your browser to fetch live prices and exact product page links.
+      </p>
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">FastAPI Endpoint URL</label>
+        <input type="text" id="apiEndpointInput" value="http://127.0.0.1:8000/api/compare" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-mono text-slate-900 focus:border-emerald-600 outline-none" />
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button onclick="useDemoCatalog()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 cursor-pointer">Use Offline Catalog</button>
+        <button onclick="testAndConnectApi()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-xs font-bold text-white cursor-pointer">Reconnect Live API</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-slate-900 text-white px-4 py-2.5 rounded-full shadow-xl text-xs font-semibold flex items-center gap-2">
+    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+    <span id="toastMsg">Updated!</span>
+  </div>
+
+  <script>
+    function sanitizeSearchQuery(q) {
+      return q
+        .replace(/\([^)]*\)/g, '')
+        .replace(/[\/|,-]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    const PLATFORMS = [
+      {
+        id: 'blinkit',
+        name: 'Blinkit',
+        badgeBg: 'bg-[#F8CB46]',
+        badgeText: 'text-slate-950',
+        handlingFee: 5,
+        deliveryFee: 25,
+        freeDeliveryAbove: 199,
+        searchUrl: (q) => `https://blinkit.com/s/?q=${encodeURIComponent(sanitizeSearchQuery(q))}`
+      },
+      {
+        id: 'zepto',
+        name: 'Zepto',
+        badgeBg: 'bg-[#3B006A]',
+        badgeText: 'text-white',
+        handlingFee: 9,
+        deliveryFee: 25,
+        freeDeliveryAbove: 199,
+        searchUrl: (q) => `https://www.zepto.com/search?query=${encodeURIComponent(sanitizeSearchQuery(q))}`
+      },
+      {
+        id: 'minutes',
+        name: 'Flipkart Minutes',
+        badgeBg: 'bg-[#2874F0]',
+        badgeText: 'text-white',
+        handlingFee: 5,
+        deliveryFee: 20,
+        freeDeliveryAbove: 149,
+        searchUrl: (q) => `https://www.flipkart.com/search?q=${encodeURIComponent(sanitizeSearchQuery(q))}&marketplace=HYPERLOCAL`
+      },
+      {
+        id: 'instamart',
+        name: 'Instamart',
+        badgeBg: 'bg-[#FC8019]',
+        badgeText: 'text-white',
+        handlingFee: 7,
+        deliveryFee: 29,
+        freeDeliveryAbove: 199,
+        searchUrl: (q) => `https://www.swiggy.com/instamart/search?custom_back=true&query=${encodeURIComponent(sanitizeSearchQuery(q))}`
+      },
+      {
+        id: 'jiomart',
+        name: 'JioMart',
+        badgeBg: 'bg-[#0078AD]',
+        badgeText: 'text-white',
+        handlingFee: 0,
+        deliveryFee: 0,
+        freeDeliveryAbove: 0,
+        searchUrl: (q) => `https://www.jiomart.com/search/${encodeURIComponent(sanitizeSearchQuery(q))}`
+      }
+    ];
+
+    const PINCODE_MODIFIERS = {
+      '560038': { area: 'Indiranagar', etaOffset: 0, priceShift: 0 },
+      '560034': { area: 'Koramangala', etaOffset: -1, priceShift: -1 },
+      '560066': { area: 'Whitefield', etaOffset: 3, priceShift: 2 },
+      '560102': { area: 'HSR Layout', etaOffset: 0, priceShift: 0 },
+      '400050': { area: 'Bandra West', etaOffset: 1, priceShift: 3 },
+      '110016': { area: 'Hauz Khas', etaOffset: 1, priceShift: -2 }
+    };
+
+    const BASE_PRODUCTS = [
+      {
+        id: 'whole-cashews-250g',
+        name: 'Whole Cashews / Kaju (W320 Grade)',
+        searchQuery: 'Cashews',
+        keywords: ['cashews', 'cashew', 'kaju', 'dry fruits', 'dryfruits', 'nuts', 'whole cashews'],
+        category: 'Staples & Oil',
+        emoji: '🥜',
+        unitSpec: { normQty: 100, normLabel: '100g', bulkQty: 1000, bulkLabel: 'kg' },
+        details: {
+          shelfLife: '6 Months from packaging',
+          origin: 'India (Kollam / Goa)',
+          dietary: '100% Vegetarian · Vegan · Gluten-Free · FSSAI Certified',
+          ingredients: '100% Unroasted Whole White Cashew Kernels (Grade W320)',
+          nutrition: 'Per 100g: Energy 553 kcal · Protein 18.2g · Total Fat 43.8g · Carbs 30.2g · Fiber 3.3g',
+          storage: 'Store in a cool, dry airtight container away from direct sunlight.'
+        },
+        offers: {
+          blinkit:   { price: 269, mrp: 349, qty: 250, packLabel: '250 g Pouch', listingTitle: 'Farmley Select W320 Whole Cashews', rating: 4.6, reviews: '3.1k', eta: 11, inStock: true, stockNote: 'Sample Estimate', promo: 'Free delivery ₹199+' },
+          zepto:     { price: 212, mrp: 285, qty: 200, packLabel: '200 g Jar', listingTitle: 'Happilo 100% Natural Whole Cashews', rating: 4.7, reviews: '4.8k', eta: 9,  inStock: true, stockNote: 'Sample Estimate', promo: 'Zepto Pass: ₹0 fee' },
+          minutes:   { price: 485, mrp: 699, qty: 500, packLabel: '500 g Value Pack', listingTitle: 'Flipkart Supermart Select Whole Cashews', rating: 4.4, reviews: '1.9k', eta: 13, inStock: true, stockNote: 'Sample Estimate', promo: '5% SuperCoins back' },
+          instamart: { price: 275, mrp: 349, qty: 250, packLabel: '250 g Pouch', listingTitle: 'Nutraj Premium Whole Cashew Nuts', rating: 4.5, reviews: '2.2k', eta: 12, inStock: true, stockNote: 'Sample Estimate', promo: 'Swiggy One free del.' },
+          jiomart:   { price: 465, mrp: 690, qty: 500, packLabel: '500 g Pack', listingTitle: 'Good Life Whole Cashews W320', rating: 4.3, reviews: '5.4k', eta: 45, inStock: true, stockNote: 'Sample Estimate', promo: '₹0 handling & delivery' }
+        }
+      },
+      {
+        id: 'california-walnuts-250g',
+        name: 'California Walnut Kernels (Akhrot)',
+        searchQuery: 'Walnuts',
+        keywords: ['walnut', 'walnuts', 'akhrot', 'walnut kernels', 'dry fruits', 'dryfruits', 'nuts'],
+        category: 'Staples & Oil',
+        emoji: '🧠',
+        unitSpec: { normQty: 100, normLabel: '100g', bulkQty: 1000, bulkLabel: 'kg' },
+        details: {
+          shelfLife: '6 Months from packaging',
+          origin: 'Chile / California (Packed in India)',
+          dietary: '100% Vegetarian · Vegan · Omega-3 Rich · FSSAI Certified',
+          ingredients: '100% Natural Raw Shelled Walnut Halves & Quarters',
+          nutrition: 'Per 100g: Energy 654 kcal · Protein 15.2g · Omega-3 ALA 9.1g · Fiber 6.7g',
+          storage: 'Store refrigerated in an airtight container to preserve natural oils.'
+        },
+        offers: {
+          blinkit:   { price: 329, mrp: 450, qty: 250, packLabel: '250 g Pouch', listingTitle: 'Farmley Premium Walnut Kernels (Akhrot)', rating: 4.6, reviews: '5.2k', eta: 11, inStock: true, stockNote: 'Sample Estimate', promo: '27% OFF MRP' },
+          zepto:     { price: 258, mrp: 360, qty: 200, packLabel: '200 g Pack', listingTitle: 'Happilo 100% Natural Californian Walnuts', rating: 4.7, reviews: '6.1k', eta: 9,  inStock: true, stockNote: 'Sample Estimate', promo: '28% OFF MRP' },
+          minutes:   { price: 615, mrp: 899, qty: 500, packLabel: '500 g Value Pack', listingTitle: 'Flipkart Supermart Select Walnut Kernels', rating: 4.4, reviews: '2.9k', eta: 13, inStock: true, stockNote: 'Sample Estimate', promo: '₹123/100g lowest' },
+          instamart: { price: 335, mrp: 450, qty: 250, packLabel: '250 g Pouch', listingTitle: 'Nutraj California Walnut Kernels', rating: 4.5, reviews: '3.8k', eta: 12, inStock: true, stockNote: 'Sample Estimate', promo: '26% OFF MRP' },
+          jiomart:   { price: 315, mrp: 450, qty: 250, packLabel: '250 g Pouch', listingTitle: 'Good Life Walnut Kernels 250g', rating: 4.4, reviews: '4.9k', eta: 45, inStock: true, stockNote: 'Sample Estimate', promo: '30% OFF MRP' }
+        }
+      },
+      {
+        id: 'amul-taaza-1l',
+        name: 'Homogenised Toned Milk (Tetra Pak)',
+        searchQuery: 'Toned Milk 1L',
+        keywords: ['milk', 'toned milk', 'doodh', 'tetra pack milk', 'dairy', 'amul', 'nandini'],
+        category: 'Dairy & Breakfast',
+        emoji: '🥛',
+        unitSpec: { normQty: 100, normLabel: '100ml', bulkQty: 1000, bulkLabel: 'L' },
+        details: {
+          shelfLife: '180 Days (UHT Treated)',
+          origin: 'India (Gujarat / Karnataka)',
+          dietary: '100% Vegetarian · No Preservatives · FSSAI Certified',
+          ingredients: 'Pasteurised Toned Milk (Min. 3.0% Milk Fat, Min. 8.5% SNF)',
+          nutrition: 'Per 100ml: Energy 58 kcal · Protein 3.0g · Fat 3.0g · Carbs 4.7g · Calcium 110mg',
+          storage: 'Refrigerate after opening & consume within 2 days.'
+        },
+        offers: {
+          blinkit:   { price: 72, mrp: 74, qty: 1000, packLabel: '1 L Tetra Pak', listingTitle: 'Amul Taaza Homogenised Toned Milk', rating: 4.8, reviews: '18.4k', eta: 10, inStock: true, stockNote: 'Sample Estimate', promo: 'Morning subscription' },
+          zepto:     { price: 71, mrp: 74, qty: 1000, packLabel: '1 L Carton', listingTitle: 'Amul Taaza Toned Milk', rating: 4.8, reviews: '14.2k', eta: 9,  inStock: true, stockNote: 'Sample Estimate', promo: '₹0 fee with Pass' },
+          minutes:   { price: 69, mrp: 74, qty: 1000, packLabel: '1 L Tetra Pak', listingTitle: 'Amul Taaza Toned Milk', rating: 4.6, reviews: '6.1k', eta: 12, inStock: true, stockNote: 'Sample Estimate', promo: 'Free del. ₹149+' },
+          instamart: { price: 37, mrp: 38, qty: 500,  packLabel: '500 ml Pack', listingTitle: 'Amul Taaza Toned Milk (500 ml)', rating: 4.7, reviews: '9.5k', eta: 11, inStock: true, stockNote: 'Sample Estimate', promo: 'Instant 11m drop' },
+          jiomart:   { price: 68, mrp: 74, qty: 1000, packLabel: '1 L Tetra Pak', listingTitle: 'Amul Taaza Homogenised Toned Milk', rating: 4.7, reviews: '11.0k', eta: 45, inStock: true, stockNote: 'Sample Estimate', promo: 'Zero platform fee' }
+        }
+      },
+      {
+        id: 'farm-eggs-12pc',
+        name: 'Farm Fresh White Eggs',
+        searchQuery: 'White Eggs',
+        keywords: ['eggs', 'egg', 'anda', 'ande', 'white eggs', 'protein', 'breakfast'],
+        category: 'Dairy & Breakfast',
+        emoji: '🥚',
+        unitSpec: { normQty: 1, normLabel: 'egg', bulkQty: 12, bulkLabel: 'dozen' },
+        details: {
+          shelfLife: '14 Days under refrigeration',
+          origin: 'India (Local Poultry Farms)',
+          dietary: 'Eggetarian · Antibiotic-Residue Free · UV Sanitized',
+          ingredients: '100% Farm Fresh Table White Eggs',
+          nutrition: 'Per Egg (~55g): Energy 72 kcal · Protein 6.3g · Healthy Fats 5.0g',
+          storage: 'Store pointed-end down in refrigerator at 4°C–8°C.'
+        },
+        offers: {
+          blinkit:   { price: 89, mrp: 110, qty: 12, packLabel: '12 pcs Tray', listingTitle: 'Eggoz Nutrition Farm Fresh White Eggs', rating: 4.6, reviews: '7.8k', eta: 10, inStock: true, stockNote: 'Sample Estimate', promo: 'Breakage-free pack' },
+          zepto:     { price: 46, mrp: 58,  qty: 6,  packLabel: '6 pcs Pack', listingTitle: 'Relish Farm Fresh White Eggs', rating: 4.5, reviews: '5.3k', eta: 8,  inStock: true, stockNote: 'Sample Estimate', promo: '8-min express' },
+          minutes:   { price: 84, mrp: 110, qty: 12, packLabel: '12 pcs Pack', listingTitle: 'Fresho Farm White Eggs (12 pcs)', rating: 4.4, reviews: '3.4k', eta: 12, inStock: true, stockNote: 'Sample Estimate', promo: '24% OFF MRP' },
+          instamart: { price: 91, mrp: 110, qty: 12, packLabel: '12 pcs Tray', listingTitle: 'Licious / Eggoz White Eggs (12 pcs)', rating: 4.6, reviews: '6.2k', eta: 11, inStock: true, stockNote: 'Sample Estimate', promo: 'UV-cleaned shells' },
+          jiomart:   { price: 198, mrp: 260, qty: 30, packLabel: '30 pcs Mega Tray', listingTitle: 'Farm Fresh White Eggs Value Tray', rating: 4.3, reviews: '4.1k', eta: 40, inStock: true, stockNote: 'Sample Estimate', promo: '₹6.6/egg bulk deal' }
+        }
+      },
+      {
+        id: 'fresh-paneer-200g',
+        name: 'Fresh Malai Paneer Block',
+        searchQuery: 'Fresh Paneer',
+        keywords: ['paneer', 'cottage cheese', 'malai paneer', 'dairy', 'tofu'],
+        category: 'Dairy & Breakfast',
+        emoji: '🧀',
+        unitSpec: { normQty: 100, normLabel: '100g', bulkQty: 1000, bulkLabel: 'kg' },
+        details: {
+          shelfLife: '15 Days (Chilled)',
+          origin: 'India',
+          dietary: '100% Vegetarian · Rich in Milk Protein · FSSAI Certified',
+          ingredients: 'Pasteurised Milk Solids, Citric Acid / Lactic Culture',
+          nutrition: 'Per 100g: Energy 296 kcal · Protein 18.3g · Milk Fat 22.0g · Calcium 480mg',
+          storage: 'Keep refrigerated at 0°C–4°C.'
+        },
+        offers: {
+          blinkit:   { price: 88, mrp: 95,  qty: 200, packLabel: '200 g Pouch', listingTitle: 'Amul Fresh Malai Paneer', rating: 4.7, reviews: '12.1k', eta: 9,  inStock: true, stockNote: 'Sample Estimate', promo: 'Chilled van delivery' },
+          zepto:     { price: 84, mrp: 95,  qty: 200, packLabel: '200 g Pack', listingTitle: 'Milky Mist Farm Fresh Paneer', rating: 4.7, reviews: '10.4k', eta: 8,  inStock: true, stockNote: 'Sample Estimate', promo: '12% OFF MRP' },
+          minutes:   { price: 85, mrp: 95,  qty: 200, packLabel: '200 g Block', listingTitle: 'Nandini Fresh Malai Paneer', rating: 4.5, reviews: '4.9k', eta: 12, inStock: true, stockNote: 'Sample Estimate', promo: 'Local dairy fresh' },
+          instamart: { price: 168, mrp: 190, qty: 400, packLabel: '400 g Family Pack', listingTitle: 'ID Fresh Soft & Creamy Paneer', rating: 4.6, reviews: '6.7k', eta: 10, inStock: true, stockNote: 'Sample Estimate', promo: 'No preservatives' },
+          jiomart:   { price: 82, mrp: 95,  qty: 200, packLabel: '200 g Pouch', listingTitle: 'Amul Fresh Paneer Block', rating: 4.6, reviews: '8.3k', eta: 40, inStock: true, stockNote: 'Sample Estimate', promo: '₹0 delivery fee' }
+        }
+      },
+      {
+        id: 'fresh-onions-1kg',
+        name: 'Fresh Red Onions (Pyaz)',
+        searchQuery: 'Fresh Onion 1kg',
+        keywords: ['onion', 'onions', 'pyaz', 'kanda', 'vegetables', 'veggies', 'sabzi'],
+        category: 'Fruits & Veggies',
+        emoji: '🧅',
+        unitSpec: { normQty: 1000, normLabel: 'kg', bulkQty: 1000, bulkLabel: 'kg' },
+        details: {
+          shelfLife: '10–14 Days at room temperature',
+          origin: 'India (Nashik / Pune)',
+          dietary: '100% Fresh Farm Produce · Hand-Sorted',
+          ingredients: 'Fresh Red Onions (Medium-Large Bulb)',
+          nutrition: 'Per 100g: Energy 40 kcal · Carbs 9.3g · Fiber 1.7g',
+          storage: 'Keep in an open ventilated basket in a cool, dry place.'
+        },
+        offers: {
+          blinkit:   { price: 39, mrp: 55, qty: 1000, packLabel: '1 kg Mesh Bag', listingTitle: 'Fresh Red Onion (Pyaz) 1 kg', rating: 4.4, reviews: '19.1k', eta: 10, inStock: true, stockNote: 'Sample Estimate', promo: '29% OFF MRP' },
+          zepto:     { price: 36, mrp: 55, qty: 1000, packLabel: '1 kg Pack', listingTitle: 'Fresh Onion (Pyaz) 1 kg', rating: 4.5, reviews: '16.4k', eta: 8,  inStock: true, stockNote: 'Sample Estimate', promo: '35% OFF MRP' },
+          minutes:   { price: 35, mrp: 55, qty: 1000, packLabel: '1 kg Pack', listingTitle: 'Fresh Red Onion 1 kg', rating: 4.3, reviews: '5.2k', eta: 12, inStock: true, stockNote: 'Sample Estimate', promo: '36% OFF MRP' },
+          instamart: { price: 38, mrp: 55, qty: 1000, packLabel: '1 kg Pack', listingTitle: 'Fresh Onion (1 kg)', rating: 4.4, reviews: '11.8k', eta: 11, inStock: true, stockNote: 'Sample Estimate', promo: '31% OFF MRP' },
+          jiomart:   { price: 33, mrp: 55, qty: 1000, packLabel: '1 kg Pack', listingTitle: 'Fresh Onion 1 kg', rating: 4.3, reviews: '14.5k', eta: 45, inStock: true, stockNote: 'Sample Estimate', promo: '40% OFF MRP' }
+        }
+      },
+      {
+        id: 'aashirvaad-atta-5kg',
+        name: 'Shudh Chakki Whole Wheat Atta',
+        searchQuery: 'Whole Wheat Atta',
+        keywords: ['atta', 'flour', 'wheat flour', 'gehu', 'roti', 'chapati', 'chakki atta'],
+        category: 'Staples & Oil',
+        emoji: '🌾',
+        unitSpec: { normQty: 1000, normLabel: 'kg', bulkQty: 5000, bulkLabel: '5kg' },
+        details: {
+          shelfLife: '3 Months from packaging',
+          origin: 'India (Madhya Pradesh Sharbati Wheat)',
+          dietary: '100% Vegetarian · 0% Maida · High Fiber',
+          ingredients: '100% Whole Wheat (Chakki Ground)',
+          nutrition: 'Per 100g: Energy 341 kcal · Protein 10.5g · Carbs 71.2g · Dietary Fiber 11.0g',
+          storage: 'Transfer to an airtight container in a cool, dry place.'
+        },
+        offers: {
+          blinkit:   { price: 249, mrp: 295, qty: 5000,  packLabel: '5 kg Bag', listingTitle: 'Aashirvaad Shudh Chakki Atta (5kg)', rating: 4.8, reviews: '25.3k', eta: 11, inStock: true, stockNote: 'Sample Estimate', promo: '16% OFF MRP' },
+          zepto:     { price: 245, mrp: 295, qty: 5000,  packLabel: '5 kg Pack', listingTitle: 'Aashirvaad Whole Wheat Atta 5kg', rating: 4.8, reviews: '21.0k', eta: 10, inStock: true, stockNote: 'Sample Estimate', promo: 'Free delivery unlocked' },
+          minutes:   { price: 458, mrp: 565, qty: 10000, packLabel: '10 kg Family Bag', listingTitle: 'Aashirvaad Shudh Chakki Atta (10kg)', rating: 4.7, reviews: '8.9k', eta: 14, inStock: true, stockNote: 'Sample Estimate', promo: '₹45.8/kg lowest rate' },
+          instamart: { price: 252, mrp: 295, qty: 5000,  packLabel: '5 kg Bag', listingTitle: 'Aashirvaad Shudh Chakki Atta', rating: 4.7, reviews: '14.6k', eta: 13, inStock: true, stockNote: 'Sample Estimate', promo: 'Doorstep heavy-bag drop' },
+          jiomart:   { price: 234, mrp: 295, qty: 5000,  packLabel: '5 kg Bag', listingTitle: 'Aashirvaad Shudh Chakki Atta 5kg', rating: 4.7, reviews: '19.4k', eta: 40, inStock: true, stockNote: 'Sample Estimate', promo: '21% OFF MRP' }
+        }
+      },
+      {
+        id: 'basmati-rice-1kg',
+        name: 'Aged Classic Basmati Rice',
+        searchQuery: 'Basmati Rice',
+        keywords: ['rice', 'basmati rice', 'chawal', 'biryani rice', 'sona masoori', 'grains'],
+        category: 'Staples & Oil',
+        emoji: '🍚',
+        unitSpec: { normQty: 1000, normLabel: 'kg', bulkQty: 5000, bulkLabel: '5kg' },
+        details: {
+          shelfLife: '24 Months (2-Year Aged Grain)',
+          origin: 'India (Himalayan Foothills)',
+          dietary: '100% Vegetarian · Gluten-Free · Extra Long Grain',
+          ingredients: '100% Aged Basmati Rice',
+          nutrition: 'Per 100g: Energy 356 kcal · Protein 8.2g · Carbs 78.0g · Fat 0.6g',
+          storage: 'Store in an airtight container away from moisture.'
+        },
+        offers: {
+          blinkit:   { price: 129, mrp: 160, qty: 1000, packLabel: '1 kg Pouch', listingTitle: 'India Gate Classic Basmati Rice', rating: 4.6, reviews: '9.4k', eta: 11, inStock: true, stockNote: 'Sample Estimate', promo: '19% OFF MRP' },
+          zepto:     { price: 124, mrp: 160, qty: 1000, packLabel: '1 kg Pack', listingTitle: 'Daawat Rozana Super Basmati Rice', rating: 4.6, reviews: '7.1k', eta: 10, inStock: true, stockNote: 'Sample Estimate', promo: '23% OFF MRP' },
+          minutes:   { price: 565, mrp: 775, qty: 5000, packLabel: '5 kg Value Bag', listingTitle: 'India Gate Classic Basmati Rice 5kg', rating: 4.5, reviews: '4.3k', eta: 14, inStock: true, stockNote: 'Sample Estimate', promo: '₹113/kg saver' },
+          instamart: { price: 132, mrp: 160, qty: 1000, packLabel: '1 kg Pouch', listingTitle: 'India Gate Classic Basmati Rice 1kg', rating: 4.6, reviews: '6.8k', eta: 12, inStock: true, stockNote: 'Sample Estimate', promo: '18% OFF MRP' },
+          jiomart:   { price: 118, mrp: 160, qty: 1000, packLabel: '1 kg Pouch', listingTitle: 'India Gate Classic Basmati Rice', rating: 4.5, reviews: '10.2k', eta: 45, inStock: true, stockNote: 'Sample Estimate', promo: '26% OFF MRP' }
+        }
+      },
+      {
+        id: 'amul-butter-100g',
+        name: 'Pasteurised Table Butter',
+        searchQuery: 'Salted Butter',
+        keywords: ['butter', 'makkhan', 'salted butter', 'table butter', 'toast', 'amul'],
+        category: 'Dairy & Breakfast',
+        emoji: '🧈',
+        unitSpec: { normQty: 100, normLabel: '100g', bulkQty: 500, bulkLabel: '500g' },
+        details: {
+          shelfLife: '12 Months (Refrigerated)',
+          origin: 'India (Anand, Gujarat)',
+          dietary: '100% Vegetarian · Real Dairy Fat · FSSAI Certified',
+          ingredients: 'Pasteurised Milk Fat (Min. 80%), Common Salt (Max. 2.5%)',
+          nutrition: 'Per 100g: Energy 722 kcal · Fat 80.0g · Protein 0.5g',
+          storage: 'Store refrigerated at 4°C or below.'
+        },
+        offers: {
+          blinkit:   { price: 58,  mrp: 60,  qty: 100, packLabel: '100 g Carton', listingTitle: 'Amul Pasteurised Table Butter', rating: 4.8, reviews: '22.0k', eta: 9,  inStock: true, stockNote: 'Sample Estimate', promo: 'Cold-chain packed' },
+          zepto:     { price: 56,  mrp: 60,  qty: 100, packLabel: '100 g Pack', listingTitle: 'Amul Salted Table Butter', rating: 4.8, reviews: '19.5k', eta: 8,  inStock: true, stockNote: 'Sample Estimate', promo: '7% OFF MRP' },
+          minutes:   { price: 272, mrp: 295, qty: 500, packLabel: '500 g Tub', listingTitle: 'Amul Pasteurised Butter Tub (500g)', rating: 4.7, reviews: '5.8k', eta: 11, inStock: true, stockNote: 'Sample Estimate', promo: 'Lowest per 100g' },
+          instamart: { price: 58,  mrp: 60,  qty: 100, packLabel: '100 g Carton', listingTitle: 'Amul Table Butter (100g)', rating: 4.8, reviews: '15.1k', eta: 10, inStock: true, stockNote: 'Sample Estimate', promo: 'Instant drop' },
+          jiomart:   { price: 268, mrp: 295, qty: 500, packLabel: '500 g Pack', listingTitle: 'Amul Pasteurised Table Butter 500g', rating: 4.7, reviews: '9.2k', eta: 35, inStock: true, stockNote: 'Sample Estimate', promo: '₹53.6/100g saver' }
+        }
+      }
+    ];
+
+    let selectedCategory = 'All';
+    let basket = JSON.parse(localStorage.getItem('quickcompare_basket') || '{}');
+    let expandedDetails = {};
+    let liveApiUrl = '';
+    let liveApiProducts = null;
+    let isLoadingLive = false;
+    let liveWarningMsg = '';
+    let searchDebounceTimer = null;
+
+    window.addEventListener('DOMContentLoaded', () => {
+      updateBasketBadge();
+      autoDetectBackend();
+    });
+
+    async function autoDetectBackend() {
+      const defaultCompareUrl = window.location.protocol.startsWith('http')
+        ? `${window.location.origin}/api/compare`
+        : 'http://127.0.0.1:8000/api/compare';
+      document.getElementById('apiEndpointInput').value = defaultCompareUrl;
+      const healthUrl = defaultCompareUrl.replace(/\/api\/compare\/?$/, '/api/health');
+
+      try {
+        const res = await fetch(healthUrl);
+        if (res.ok) {
+          liveApiUrl = defaultCompareUrl;
+          document.getElementById('sourceDot').className = 'w-1.5 h-1.5 rounded-full bg-emerald-400';
+          document.getElementById('sourceText').innerText = 'Live Scraper Active';
+          renderProducts();
+          return;
+        }
+      } catch (e) {}
+
+      liveApiUrl = '';
+      document.getElementById('sourceDot').className = 'w-1.5 h-1.5 rounded-full bg-amber-400';
+      document.getElementById('sourceText').innerText = 'Offline Sample Mode';
+      renderProducts();
+    }
+
+    function getActiveProducts() {
+      const source = liveApiProducts || BASE_PRODUCTS;
+      const pin = document.getElementById('pincodeSelect').value;
+      const mod = PINCODE_MODIFIERS[pin] || { etaOffset: 0, priceShift: 0 };
+
+      return source.map(prod => {
+        const adjustedOffers = {};
+        PLATFORMS.forEach(p => {
+          const baseOffer = prod.offers[p.id];
+          if (!baseOffer) return;
+          const offerMrp = baseOffer.mrp || prod.mrp || baseOffer.price;
+          const isLive = !!baseOffer.isDirectSku;
+          const shiftedPrice = isLive
+            ? baseOffer.price
+            : Math.max(10, Math.min(offerMrp, baseOffer.price + (p.id === 'jiomart' ? 0 : mod.priceShift)));
+          const shiftedEta = isLive
+            ? baseOffer.eta
+            : Math.max(6, baseOffer.eta + (p.id === 'jiomart' ? 0 : mod.etaOffset));
+          adjustedOffers[p.id] = {
+            ...baseOffer,
+            mrp: offerMrp,
+            price: shiftedPrice,
+            eta: shiftedEta
+          };
+        });
+        return { ...prod, offers: adjustedOffers };
+      });
+    }
+
+    function computeEffectivePrice(platform, itemPrice, includeFees) {
+      if (!includeFees) return itemPrice;
+      const delivery = itemPrice >= platform.freeDeliveryAbove ? 0 : platform.deliveryFee;
+      return itemPrice + platform.handlingFee + delivery;
+    }
+
+    function computeUnitMetrics(prod, offer, effPrice) {
+      const spec = prod.unitSpec || { normQty: 100, normLabel: '100g', bulkQty: 1000, bulkLabel: 'kg' };
+      const qty = offer.qty || 100;
+      const perNorm = (effPrice / qty) * spec.normQty;
+      const perBulk = spec.bulkQty ? (effPrice / qty) * spec.bulkQty : null;
+
+      const formatVal = (val) => val >= 100 ? `₹${Math.round(val)}` : `₹${val.toFixed(1)}`;
+      return {
+        perNorm,
+        normLabel: spec.normLabel,
+        normText: `${formatVal(perNorm)} / ${spec.normLabel}`,
+        bulkText: perBulk !== null ? `${formatVal(perBulk)}/${spec.bulkLabel}` : ''
+      };
+    }
+
+    function toggleProductDetails(prodId) {
+      expandedDetails[prodId] = !expandedDetails[prodId];
+      renderProducts();
+    }
+
+    function setCategory(cat) {
+      selectedCategory = cat;
+      document.querySelectorAll('.cat-pill').forEach(btn => {
+        const isActive = btn.dataset.cat === cat;
+        btn.className = isActive
+          ? 'cat-pill px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white transition cursor-pointer'
+          : 'cat-pill px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer';
+      });
+      renderProducts();
+    }
+
+    function clearSearch() {
+      document.getElementById('searchInput').value = '';
+      liveApiProducts = null;
+      liveWarningMsg = '';
+      renderProducts();
+    }
+
+    function handleSearchInput() {
+      const query = document.getElementById('searchInput').value.trim();
+      clearTimeout(searchDebounceTimer);
+      if (!query) {
+        liveApiProducts = null;
+        liveWarningMsg = '';
+        renderProducts();
+        return;
+      }
+      if (liveApiUrl) {
+        isLoadingLive = true;
+        renderProducts();
+        searchDebounceTimer = setTimeout(() => {
+          handleSearchSubmit(null);
+        }, 450);
+      } else {
+        renderProducts();
+      }
+    }
+
+    function quickSearch(term) {
+      const input = document.getElementById('searchInput');
+      input.value = term;
+      setCategory('All');
+      if (liveApiUrl) {
+        handleSearchSubmit(null);
+      } else {
+        renderProducts();
+      }
+      input.focus();
+    }
+
+    async function handleSearchSubmit(e) {
+      if (e) e.preventDefault();
+      clearTimeout(searchDebounceTimer);
+      const query = document.getElementById('searchInput').value.trim();
+      liveWarningMsg = '';
+
+      if (liveApiUrl && query) {
+        isLoadingLive = true;
+        renderProducts();
+        try {
+          const pin = document.getElementById('pincodeSelect').value;
+          const res = await fetch(`${liveApiUrl}?q=${encodeURIComponent(query)}&pincode=${pin}`);
+          if (res.ok) {
+            const data = await res.json();
+            if (Array.isArray(data.results) && data.results.length > 0) {
+              liveApiProducts = data.results;
+            } else {
+              liveApiProducts = [];
+              liveWarningMsg = data.playwright_installed
+                ? `Storefronts blocked or returned 0 live items for "${query}" at PIN ${pin}. Click any direct marketplace search button below.`
+                : `Storefronts blocked plain HTTP scraping for "${query}". Run "pip install playwright && playwright install chromium" in VS Code for full browser scraping.`;
+            }
+          }
+        } catch (err) {
+          liveApiProducts = null;
+          liveWarningMsg = 'Lost connection to FastAPI — make sure uvicorn main:app --reload is running in VS Code.';
+        } finally {
+          isLoadingLive = false;
+        }
+      } else if (!query) {
+        liveApiProducts = null;
+        isLoadingLive = false;
+      }
+      renderProducts();
+    }
+
+    function handlePincodeChange() {
+      const select = document.getElementById('pincodeSelect');
+      const label = select.options[select.selectedIndex].text;
+      showToast(`Updated dark-store location to ${label}`);
+      if (liveApiUrl && document.getElementById('searchInput').value.trim()) {
+        handleSearchSubmit(null);
+      } else {
+        renderProducts();
+      }
+      renderBasketDrawer();
+    }
+
+    function renderProducts() {
+      const query = document.getElementById('searchInput').value.trim().toLowerCase();
+      document.getElementById('clearSearchBtn').classList.toggle('hidden', query.length === 0);
+
+      const includeFees = document.getElementById('includeFeesToggle').checked;
+      const compareBasis = document.getElementById('compareBasisSelect').value;
+      const sortMode = document.getElementById('sortSelect').value;
+      const products = getActiveProducts();
+      const queryTokens = query.split(/\s+/).filter(Boolean);
+
+      let filtered = liveApiProducts !== null
+        ? products
+        : products.filter(p => {
+            const matchesCat = selectedCategory === 'All' || p.category === selectedCategory;
+            if (!matchesCat) return false;
+            if (queryTokens.length === 0) return true;
+
+            const listingTitles = Object.values(p.offers || {}).map(o => o.listingTitle || '').join(' ');
+            const searchableBlob = [
+              p.name,
+              p.category,
+              p.searchQuery || '',
+              listingTitles,
+              ...(p.keywords || [])
+            ].join(' ').toLowerCase();
+
+            return queryTokens.every(token => {
+              const singular = token.endsWith('es') && token.length > 4
+                ? token.slice(0, -2)
+                : (token.endsWith('s') && token.length > 3 ? token.slice(0, -1) : token);
+              return searchableBlob.includes(token) || searchableBlob.includes(singular);
+            });
+          });
+
+      const enriched = filtered.map(prod => {
+        let bestPlatform = null;
+        let bestOffer = null;
+        let lowestMetric = Infinity;
+        let highestMetric = -Infinity;
+        let fastestEta = Infinity;
+
+        PLATFORMS.forEach(plat => {
+          const offer = prod.offers[plat.id];
+          if (!offer || !offer.inStock) return;
+          const eff = computeEffectivePrice(plat, offer.price, includeFees);
+          const unitInfo = computeUnitMetrics(prod, offer, eff);
+          const metric = compareBasis === 'unit' ? unitInfo.perNorm : eff;
+
+          if (metric < lowestMetric) {
+            lowestMetric = metric;
+            bestPlatform = plat;
+            bestOffer = offer;
+          }
+          if (metric > highestMetric) {
+            highestMetric = metric;
+          }
+          if (offer.eta < fastestEta) {
+            fastestEta = offer.eta;
+          }
+        });
+
+        const spreadSavings = highestMetric > lowestMetric ? Math.round(highestMetric - lowestMetric) : 0;
+        const bestEff = bestPlatform && bestOffer ? computeEffectivePrice(bestPlatform, bestOffer.price, includeFees) : 0;
+        const bestUnit = bestPlatform && bestOffer ? computeUnitMetrics(prod, bestOffer, bestEff) : null;
+
+        return {
+          ...prod,
+          bestPlatform,
+          bestOffer,
+          bestEff,
+          bestUnit,
+          lowestMetric,
+          spreadSavings,
+          fastestEta
+        };
+      });
+
+      enriched.sort((a, b) => {
+        if (sortMode === 'lowest') return a.lowestMetric - b.lowestMetric;
+        if (sortMode === 'fastest') return a.fastestEta - b.fastestEta;
+        return b.spreadSavings - a.spreadSavings;
+      });
+
+      renderSummaryStrip(enriched, includeFees, compareBasis);
+
+      const container = document.getElementById('productsContainer');
+      if (isLoadingLive) {
+        const rawQuery = document.getElementById('searchInput').value.trim();
+        container.innerHTML = `
+          <div class="bg-white rounded-3xl border border-emerald-200 p-10 text-center space-y-3 shadow-card">
+            <div class="inline-block w-8 h-8 border-4 border-emerald-600 border-t-transparent rounded-full animate-spin"></div>
+            <h3 class="font-display font-bold text-base sm:text-lg text-slate-900">Scanning live dark-store prices for "${rawQuery}"...</h3>
+            <p class="text-xs text-slate-500">Querying Blinkit, Zepto, Flipkart Minutes, Instamart &amp; JioMart via your local FastAPI backend</p>
+          </div>
+        `;
+        return;
+      }
+
+      const offlineNoticeHtml = !liveApiUrl ? `
+        <div class="rounded-2xl bg-amber-50 border border-amber-300 px-4 py-3 text-xs text-amber-950 flex flex-wrap items-center justify-between gap-2">
+          <span>⚠️ <strong>Offline Sample Mode:</strong> Prices below are placeholder estimates until you start <code class="px-1.5 py-0.5 rounded bg-amber-100 font-mono">uvicorn main:app --reload</code> in VS Code and open <code class="px-1.5 py-0.5 rounded bg-amber-100 font-mono">http://127.0.0.1:8000</code>.</span>
+          <button onclick="autoDetectBackend()" class="px-2.5 py-1 rounded-lg bg-amber-900 text-white font-bold text-[11px] cursor-pointer">Retry Live Connection</button>
+        </div>
+      ` : '';
+
+      const warningBannerHtml = liveWarningMsg ? `
+        <div class="rounded-2xl bg-amber-50 border border-amber-300 px-4 py-3 text-xs text-amber-950 flex items-center justify-between gap-3">
+          <span>⚠️ ${liveWarningMsg}</span>
+          <button onclick="liveWarningMsg=''; renderProducts();" class="font-bold text-amber-800 hover:underline shrink-0 cursor-pointer">Dismiss</button>
+        </div>
+      ` : '';
+
+      if (enriched.length === 0) {
+        const rawQuery = document.getElementById('searchInput').value.trim();
+        container.innerHTML = `
+          ${offlineNoticeHtml}
+          ${warningBannerHtml}
+          <div class="bg-white rounded-3xl border border-slate-200 p-8 text-center space-y-4 shadow-card">
+            <div class="text-3xl">🔍</div>
+            <h3 class="font-display font-bold text-lg text-slate-900">Search "${rawQuery}" directly on each marketplace</h3>
+            <p class="text-xs sm:text-sm text-slate-500 max-w-md mx-auto">
+              Open the exact search feed for "${rawQuery}" across all 5 quick-commerce platforms:
+            </p>
+            <div class="flex flex-wrap justify-center gap-2 pt-2">
+              ${PLATFORMS.map(p => `
+                <a href="${p.searchUrl(rawQuery)}" target="_blank" rel="noopener noreferrer"
+                   class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold ${p.badgeBg} ${p.badgeText} shadow-xs hover:opacity-90 transition">
+                  Search on ${p.name} ↗
+                </a>
+              `).join('')}
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = offlineNoticeHtml + warningBannerHtml + enriched.map(prod => {
+        const qtyInBasket = basket[prod.id] || 0;
+        const isDetailsOpen = !!expandedDetails[prod.id];
+        const details = prod.details || {};
+
+        const platformCellsHtml = PLATFORMS.map(plat => {
+          const offer = prod.offers[plat.id];
+          const hasDirectSkuUrl = !!(offer && offer.isDirectSku && offer.productUrl);
+          const targetQuery = prod.searchQuery || (offer && offer.listingTitle) || prod.name;
+          const actionUrl = hasDirectSkuUrl ? offer.productUrl : plat.searchUrl(targetQuery);
+
+          if (!offer || !offer.inStock) {
+            return `
+              <div class="rounded-2xl border border-slate-200/70 bg-slate-50/70 p-3.5 flex flex-col justify-between opacity-70">
+                <div>
+                  <div class="flex items-center justify-between gap-1">
+                    <span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${plat.badgeBg} ${plat.badgeText}">${plat.name}</span>
+                    <span class="text-[10px] font-bold text-slate-500">Not Listed</span>
+                  </div>
+                  <div class="text-[11px] font-medium text-slate-500 mt-2 line-clamp-1">${offer && offer.listingTitle ? offer.listingTitle : prod.name}</div>
+                </div>
+                <div class="py-3 text-xs font-semibold text-slate-400">No live match returned</div>
+                <a href="${actionUrl}" target="_blank" rel="noopener noreferrer" class="text-[11px] font-semibold text-slate-700 hover:underline">Search ${plat.name} ↗</a>
+              </div>
+            `;
+          }
+
+          const effPrice = computeEffectivePrice(plat, offer.price, includeFees);
+          const unitMetrics = computeUnitMetrics(prod, offer, effPrice);
+          const isWinner = prod.bestPlatform && prod.bestPlatform.id === plat.id;
+          const discountPct = offer.mrp > offer.price ? Math.round(((offer.mrp - offer.price) / offer.mrp) * 100) : 0;
+          const totalFee = plat.handlingFee + (offer.price >= plat.freeDeliveryAbove ? 0 : plat.deliveryFee);
+
+          return `
+            <div class="relative rounded-2xl p-3.5 transition-all flex flex-col justify-between ${
+              isWinner
+                ? 'bg-emerald-50/85 border-2 border-emerald-500 shadow-sm'
+                : 'bg-white border border-slate-200/90 hover:border-slate-300'
+            }">
+              ${isWinner ? `
+                <span class="absolute -top-2.5 right-3 px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-extrabold tracking-wide shadow-xs uppercase">
+                  ${compareBasis === 'unit' ? `CHEAPEST / ${unitMetrics.normLabel}` : 'LOWEST PACK PRICE'}
+                </span>
+              ` : ''}
+
+              <div>
+                <div class="flex items-center justify-between gap-1 mb-2">
+                  <span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${plat.badgeBg} ${plat.badgeText}">${plat.name}</span>
+                  <div class="flex items-center gap-1.5 text-[10px] font-mono font-semibold text-slate-600">
+                    ${offer.rating ? `<span class="text-amber-600 font-bold">★${offer.rating}</span>` : ''}
+                    <span>⚡${offer.eta}m</span>
+                  </div>
+                </div>
+
+                <div class="text-[11px] font-semibold text-slate-800 leading-snug line-clamp-2" title="${offer.listingTitle || prod.name}">
+                  ${offer.listingTitle || prod.name}
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5 mt-1">
+                  <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 font-mono text-[10px] font-bold">
+                    ⚖️ ${offer.packLabel || 'Standard Pack'}
+                  </span>
+                  ${discountPct > 0 ? `
+                    <span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">
+                      ${discountPct}% OFF
+                    </span>
+                  ` : ''}
+                  <span class="px-1.5 py-0.5 rounded text-[9px] font-bold ${hasDirectSkuUrl ? 'bg-sky-100 text-sky-800' : 'bg-amber-100 text-amber-800'}">
+                    ${hasDirectSkuUrl ? 'Exact Live SKU' : 'Offline Est.'}
+                  </span>
+                </div>
+
+                <div class="mt-2.5 pt-2 border-t border-slate-100">
+                  <div class="flex items-baseline justify-between gap-1">
+                    <span class="font-display font-extrabold text-lg ${isWinner ? 'text-emerald-700' : 'text-slate-900'}">
+                      ${unitMetrics.normText}
+                    </span>
+                    ${unitMetrics.bulkText && unitMetrics.bulkText !== unitMetrics.normText ? `
+                      <span class="text-[10px] font-mono font-semibold text-slate-500">(${unitMetrics.bulkText})</span>
+                    ` : ''}
+                  </div>
+                  <div class="flex items-baseline gap-1.5 mt-0.5">
+                    <span class="text-xs font-bold text-slate-700">Pack: ₹${effPrice}</span>
+                    ${offer.mrp > offer.price ? `<span class="text-[11px] text-slate-400 line-through">MRP ₹${offer.mrp}</span>` : ''}
+                  </div>
+                </div>
+
+                <div class="mt-2 space-y-0.5 text-[10px] text-slate-500">
+                  <div class="flex items-center justify-between">
+                    <span class="${hasDirectSkuUrl ? 'text-emerald-700 font-semibold' : 'text-amber-700 font-semibold'}">
+                      ● ${offer.stockNote || 'In Stock'}
+                    </span>
+                    ${offer.reviews ? `<span>(${offer.reviews})</span>` : ''}
+                  </div>
+                  <div class="truncate text-slate-500" title="${offer.promo || ''}">
+                    ${includeFees ? `Includes ₹${totalFee} fees · ` : ''}${offer.promo || ''}
+                  </div>
+                </div>
+              </div>
+
+              <a href="${actionUrl}" target="_blank" rel="noopener noreferrer"
+                 class="mt-3 inline-flex items-center justify-center w-full py-1.5 px-2.5 rounded-xl text-[11px] font-bold transition ${
+                   isWinner
+                     ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
+                     : 'bg-slate-100 hover:bg-slate-200 text-slate-800'
+                 }">
+                ${hasDirectSkuUrl ? `Buy Exact Product ↗` : `Search ${plat.name} ↗`}
+              </a>
+            </div>
+          `;
+        }).join('');
+
+        const specTableRows = PLATFORMS.map(plat => {
+          const offer = prod.offers[plat.id];
+          if (!offer) return '';
+          const eff = computeEffectivePrice(plat, offer.price, includeFees);
+          const um = computeUnitMetrics(prod, offer, eff);
+          const disc = offer.mrp > offer.price ? `${Math.round(((offer.mrp - offer.price) / offer.mrp) * 100)}% OFF` : '—';
+          const fees = plat.handlingFee + (offer.price >= plat.freeDeliveryAbove ? 0 : plat.deliveryFee);
+          const isWin = prod.bestPlatform && prod.bestPlatform.id === plat.id;
+          return `
+            <tr class="${isWin ? 'bg-emerald-50/70 font-semibold' : 'bg-white'} border-b border-slate-100 text-xs">
+              <td class="py-2.5 px-3 whitespace-nowrap">
+                <span class="px-2 py-0.5 rounded text-[10px] font-bold ${plat.badgeBg} ${plat.badgeText}">${plat.name}</span>
+              </td>
+              <td class="py-2.5 px-3 text-slate-800">${offer.listingTitle || prod.name}</td>
+              <td class="py-2.5 px-3 font-mono whitespace-nowrap">${offer.packLabel || '—'}</td>
+              <td class="py-2.5 px-3 font-mono whitespace-nowrap">
+                ${offer.inStock ? `₹${offer.price} <span class="text-slate-400 line-through text-[11px]">₹${offer.mrp}</span> <span class="text-emerald-700 text-[10px] font-bold">(${disc})</span>` : 'OOS'}
+              </td>
+              <td class="py-2.5 px-3 font-mono font-bold text-emerald-700 whitespace-nowrap">
+                ${offer.inStock ? `${um.normText}${um.bulkText ? ` · ${um.bulkText}` : ''}` : '—'}
+              </td>
+              <td class="py-2.5 px-3 whitespace-nowrap text-amber-600 font-semibold">
+                ${offer.rating ? `★ ${offer.rating} (${offer.reviews || '1k+'})` : '—'}
+              </td>
+              <td class="py-2.5 px-3 whitespace-nowrap text-slate-600">
+                ⚡ ${offer.eta}m · +₹${fees} fee
+              </td>
+              <td class="py-2.5 px-3 text-slate-600">${offer.promo || '—'}</td>
+            </tr>
+          `;
+        }).join('');
+
+        return `
+          <article class="bg-white rounded-3xl border border-slate-200/90 shadow-card p-4 sm:p-6 animate-card">
+            <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100">
+              <div class="flex items-center gap-3.5">
+                <div class="w-12 h-12 rounded-2xl bg-slate-100 flex items-center justify-center text-2xl shrink-0">
+                  ${prod.emoji}
+                </div>
+                <div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <h2 class="font-display font-bold text-base sm:text-lg text-slate-900">${prod.name}</h2>
+                    <span class="text-xs font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">${prod.category}</span>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-2 mt-1 text-xs">
+                    ${prod.bestPlatform && prod.bestUnit ? `
+                      <span class="font-semibold text-emerald-700">
+                        Best Unit Value on <strong>${prod.bestPlatform.name}</strong> at <strong>${prod.bestUnit.normText}</strong> (${prod.bestOffer.packLabel} for ₹${prod.bestEff}${prod.spreadSavings > 0 ? ` · Save ₹${prod.spreadSavings}/${prod.bestUnit.normLabel} vs highest app` : ''})
+                      </span>
+                    ` : ''}
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2">
+                <button onclick="toggleProductDetails('${prod.id}')" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition cursor-pointer">
+                  ${isDetailsOpen ? 'Hide Product Specs ▲' : 'Product Info & Specs Table ▾'}
+                </button>
+
+                ${qtyInBasket === 0 ? `
+                  <button onclick="updateBasket('${prod.id}', 1)" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition cursor-pointer">
+                    + Add to Basket
+                  </button>
+                ` : `
+                  <div class="inline-flex items-center gap-2 bg-emerald-50 border border-emerald-300 rounded-xl px-2 py-1">
+                    <button onclick="updateBasket('${prod.id}', -1)" class="w-6 h-6 rounded-lg bg-white text-slate-900 font-bold text-sm shadow-2xs cursor-pointer">−</button>
+                    <span class="font-mono font-bold text-xs text-emerald-900 px-1">${qtyInBasket} in basket</span>
+                    <button onclick="updateBasket('${prod.id}', 1)" class="w-6 h-6 rounded-lg bg-emerald-600 text-white font-bold text-sm cursor-pointer">+</button>
+                  </div>
+                `}
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 pt-4">
+              ${platformCellsHtml}
+            </div>
+
+            ${isDetailsOpen ? `
+              <div class="mt-5 pt-5 border-t border-slate-200/80 space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+                  <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/70">
+                    <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Dietary &amp; Quality</div>
+                    <div class="font-semibold text-slate-800 mt-1">${details.dietary || '100% Vegetarian · FSSAI Certified'}</div>
+                  </div>
+                  <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/70">
+                    <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Shelf Life &amp; Origin</div>
+                    <div class="font-semibold text-slate-800 mt-1">${details.shelfLife || '6 Months'} · Origin: ${details.origin || 'India'}</div>
+                  </div>
+                  <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/70">
+                    <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Storage Instructions</div>
+                    <div class="font-semibold text-slate-800 mt-1">${details.storage || 'Store in a cool, dry place.'}</div>
+                  </div>
+                  <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/70 sm:col-span-2 lg:col-span-1">
+                    <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Ingredients</div>
+                    <div class="font-medium text-slate-700 mt-1">${details.ingredients || 'Standard natural ingredients'}</div>
+                  </div>
+                  <div class="p-3 rounded-2xl bg-emerald-50/60 border border-emerald-200/70 sm:col-span-2">
+                    <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-700">Nutritional Information</div>
+                    <div class="font-semibold text-slate-800 mt-1">${details.nutrition || 'Standard nutritional profile'}</div>
+                  </div>
+                </div>
+
+                <div class="overflow-x-auto rounded-2xl border border-slate-200">
+                  <table class="w-full text-left border-collapse">
+                    <thead>
+                      <tr class="bg-slate-100 text-[10px] font-extrabold uppercase tracking-wider text-slate-600 border-b border-slate-200">
+                        <th class="py-2.5 px-3">Platform</th>
+                        <th class="py-2.5 px-3">Listed Brand &amp; Title</th>
+                        <th class="py-2.5 px-3">Pack Size</th>
+                        <th class="py-2.5 px-3">Price &amp; Discount</th>
+                        <th class="py-2.5 px-3">Unit Rate (Normalized)</th>
+                        <th class="py-2.5 px-3">User Rating</th>
+                        <th class="py-2.5 px-3">ETA &amp; Fees</th>
+                        <th class="py-2.5 px-3">Platform Offer</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      ${specTableRows}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            ` : ''}
+          </article>
+        `;
+      }).join('');
+    }
+
+    function renderSummaryStrip(enriched, includeFees, compareBasis) {
+      const strip = document.getElementById('summaryStrip');
+      const winCounts = { blinkit: 0, zepto: 0, minutes: 0, instamart: 0, jiomart: 0 };
+
+      enriched.forEach(p => {
+        if (p.bestPlatform) winCounts[p.bestPlatform.id]++;
+      });
+
+      const topWinnerId = Object.keys(winCounts).reduce((a, b) => winCounts[a] >= winCounts[b] ? a : b);
+      const topWinnerObj = PLATFORMS.find(p => p.id === topWinnerId);
+
+      strip.innerHTML = `
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-3.5 shadow-card">
+          <div class="text-[11px] font-semibold text-slate-500">Products Compared</div>
+          <div class="font-display font-extrabold text-xl text-slate-900 mt-0.5">${enriched.length} Items</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-3.5 shadow-card">
+          <div class="text-[11px] font-semibold text-slate-500">Best Value Winner</div>
+          <div class="font-display font-extrabold text-xl text-emerald-600 mt-0.5">${topWinnerObj ? topWinnerObj.name : '-'} (${winCounts[topWinnerId]})</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-3.5 shadow-card">
+          <div class="text-[11px] font-semibold text-slate-500">Comparison Basis</div>
+          <div class="font-display font-extrabold text-sm sm:text-base text-slate-900 mt-1">${compareBasis === 'unit' ? 'Per Weight / Unit' : 'Total Pack Price'}</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-3.5 shadow-card">
+          <div class="text-[11px] font-semibold text-slate-500">Fee Mode</div>
+          <div class="font-display font-extrabold text-sm sm:text-base text-amber-600 mt-1">${includeFees ? 'All-In (With Fees)' : 'Item Price Only'}</div>
+        </div>
+      `;
+    }
+
+    function updateBasket(prodId, delta) {
+      const next = (basket[prodId] || 0) + delta;
+      if (next <= 0) {
+        delete basket[prodId];
+      } else {
+        basket[prodId] = next;
+      }
+      localStorage.setItem('quickcompare_basket', JSON.stringify(basket));
+      updateBasketBadge();
+      renderProducts();
+      renderBasketDrawer();
+      if (delta > 0) showToast('Updated Smart Basket');
+    }
+
+    function updateBasketBadge() {
+      const totalItems = Object.values(basket).reduce((acc, q) => acc + q, 0);
+      document.getElementById('basketCountBadge').innerText = totalItems;
+    }
+
+    function toggleBasketDrawer() {
+      const drawer = document.getElementById('basketDrawer');
+      const backdrop = document.getElementById('basketBackdrop');
+      const isClosed = drawer.classList.contains('translate-x-full');
+      if (isClosed) {
+        renderBasketDrawer();
+        backdrop.classList.remove('hidden');
+        drawer.classList.remove('translate-x-full');
+      } else {
+        drawer.classList.add('translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+    }
+
+    function renderBasketDrawer() {
+      const body = document.getElementById('basketBody');
+      const products = getActiveProducts();
+      const entries = Object.entries(basket)
+        .map(([id, qty]) => ({ product: products.find(p => p.id === id), qty }))
+        .filter(e => e.product);
+
+      if (entries.length === 0) {
+        body.innerHTML = `
+          <div class="text-center py-12 space-y-3">
+            <div class="text-4xl">🛒</div>
+            <h3 class="font-display font-bold text-base text-slate-900">Your Smart Basket is empty</h3>
+            <p class="text-xs text-slate-500 max-w-xs mx-auto">
+              Add 2 or more items to compare the total checkout bill across all 5 apps.
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      const platformTotals = PLATFORMS.map(plat => {
+        let subtotal = 0;
+        let missingCount = 0;
+        entries.forEach(({ product, qty }) => {
+          const offer = product.offers[plat.id];
+          if (!offer || !offer.inStock) {
+            missingCount++;
+          } else {
+            subtotal += offer.price * qty;
+          }
+        });
+        const delivery = subtotal >= plat.freeDeliveryAbove ? 0 : plat.deliveryFee;
+        const handling = plat.handlingFee;
+        const grandTotal = subtotal + delivery + handling;
+        return {
+          plat,
+          subtotal,
+          delivery,
+          handling,
+          grandTotal,
+          missingCount
+        };
+      }).sort((a, b) => {
+        if (a.missingCount !== b.missingCount) return a.missingCount - b.missingCount;
+        return a.grandTotal - b.grandTotal;
+      });
+
+      const bestCart = platformTotals[0];
+
+      body.innerHTML = `
+        <div class="rounded-2xl bg-emerald-50 border-2 border-emerald-500 p-4 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700">Cheapest Single-App Checkout</span>
+            <span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${bestCart.plat.badgeBg} ${bestCart.plat.badgeText}">${bestCart.plat.name}</span>
+          </div>
+          <div class="font-display font-extrabold text-2xl text-slate-900">₹${bestCart.grandTotal} <span class="text-xs font-normal text-slate-600">(incl. ₹${bestCart.delivery + bestCart.handling} fees)</span></div>
+          <p class="text-xs text-emerald-800">
+            ${bestCart.delivery === 0 ? 'Unlocked FREE delivery!' : `Add ₹${bestCart.plat.freeDeliveryAbove - bestCart.subtotal} more for free delivery.`}
+          </p>
+        </div>
+
+        <div class="space-y-2">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">Total Bill Comparison</h4>
+          ${platformTotals.map((row, idx) => `
+            <div class="flex items-center justify-between p-3 rounded-xl border ${idx === 0 ? 'border-emerald-400 bg-emerald-50/40' : 'border-slate-200 bg-white'}">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${row.plat.badgeBg} ${row.plat.badgeText}">${row.plat.name}</span>
+                  ${row.missingCount > 0 ? `<span class="text-[10px] font-semibold text-rose-600">${row.missingCount} item OOS</span>` : ''}
+                </div>
+                <div class="text-[11px] text-slate-500 mt-1">
+                  Items ₹${row.subtotal} + Handling ₹${row.handling} + Delivery ₹${row.delivery}
+                </div>
+              </div>
+              <div class="font-display font-extrabold text-base text-slate-900">₹${row.grandTotal}</div>
+            </div>
+          `).join('')}
+        </div>
+
+        <div class="space-y-2 pt-2 border-t border-slate-200">
+          <div class="flex items-center justify-between">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">Items (${entries.length})</h4>
+            <button onclick="clearBasket()" class="text-xs font-semibold text-rose-600 hover:underline cursor-pointer">Clear All</button>
+          </div>
+          ${entries.map(({ product, qty }) => {
+            const firstOffer = Object.values(product.offers || {})[0];
+            const packLabel = (firstOffer && firstOffer.packLabel) || 'Standard Pack';
+            return `
+              <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200/70">
+                <div class="min-w-0">
+                  <div class="text-xs font-bold text-slate-900 truncate">${product.emoji} ${product.name}</div>
+                  <div class="text-[11px] text-slate-500">${packLabel}</div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button onclick="updateBasket('${product.id}', -1)" class="w-6 h-6 rounded-lg bg-white border border-slate-200 font-bold text-xs cursor-pointer">−</button>
+                  <span class="font-mono font-bold text-xs w-5 text-center">${qty}</span>
+                  <button onclick="updateBasket('${product.id}', 1)" class="w-6 h-6 rounded-lg bg-slate-900 text-white font-bold text-xs cursor-pointer">+</button>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function clearBasket() {
+      basket = {};
+      localStorage.removeItem('quickcompare_basket');
+      updateBasketBadge();
+      renderProducts();
+      renderBasketDrawer();
+    }
+
+    function toggleBackendModal() {
+      const modal = document.getElementById('backendModal');
+      modal.classList.toggle('hidden');
+      modal.classList.toggle('flex');
+    }
+
+    async function testAndConnectApi() {
+      const url = document.getElementById('apiEndpointInput').value.trim();
+      if (!url) return;
+      const healthUrl = url.replace(/\/api\/compare\/?$/, '/api/health');
+      try {
+        const res = await fetch(healthUrl);
+        if (!res.ok) throw new Error('Health check failed');
+        liveApiUrl = url;
+        document.getElementById('sourceDot').className = 'w-1.5 h-1.5 rounded-full bg-emerald-400';
+        document.getElementById('sourceText').innerText = 'Live Scraper Active';
+        toggleBackendModal();
+        showToast('Connected to live FastAPI server!');
+        if (document.getElementById('searchInput').value.trim()) {
+          handleSearchSubmit(null);
+        }
+      } catch (err) {
+        showToast('Cannot reach FastAPI — make sure uvicorn is running in VS Code!');
+      }
+    }
+
+    function useDemoCatalog() {
+      liveApiUrl = '';
+      liveApiProducts = null;
+      liveWarningMsg = '';
+      document.getElementById('sourceDot').className = 'w-1.5 h-1.5 rounded-full bg-amber-400';
+      document.getElementById('sourceText').innerText = 'Offline Sample Mode';
+      toggleBackendModal();
+      renderProducts();
+      showToast('Switched to offline sample catalog.');
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMsg').innerText = msg;
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 2400);
+    }
+  </script>
+</body>
+</html>
